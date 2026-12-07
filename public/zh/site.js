@@ -1,8 +1,13 @@
 (function(){
   var $=function(s,r){return (r||document).querySelectorAll(s)},d=document,root=d.documentElement;
+  // 12-07：小哲 iPhone 微信里，固定背景的照片和浮现的照片出不来（Chrome 正常）。微信、夸克、UC、Instagram 这类 App 自带的浏览器里，
+  // 不做固定背景和浮现动画，照片直接出；加 ?debug=1 在页面底下列出没出来的图和报错，给 iPhone 上自查用
+  var errs=[];addEventListener('error',function(e){errs.push((e.message||'')+' '+((e.target&&(e.target.currentSrc||e.target.src))||''))},true);
+  var inApp=/MicroMessenger|QQ\/|Quark|UCBrowser|UCWEB|Weibo|DingTalk|AlipayClient|Instagram|FBAN|FBAV|Line\/|Snapchat|TikTok|BytedanceWebview|aweme|XiaoHongShu|discover/i.test(navigator.userAgent),hasIO='IntersectionObserver' in window;
+  if(inApp)root.classList.add('inapp');
   // 滚动浮现
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
-  $('.rv,.rvx,.sgrid figure').forEach(function(el){io.observe(el)});
+  var io=hasIO&&!inApp?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}):null;
+  $('.rv,.rvx,.sgrid figure').forEach(function(el){if(io)io.observe(el);else el.classList.add('in')});
   // 手机菜单
   var menu=d.querySelector('.menu');
   function setMenu(open){root.classList.toggle('mo',open);if(menu)menu.setAttribute('aria-hidden',open?'false':'true');$('.mb').forEach(function(b){b.setAttribute('aria-expanded',open?'true':'false')})}
@@ -25,8 +30,8 @@
   });
   function load(im){if(!im.dataset.src)return;im.srcset=im.dataset.srcset;im.src=im.dataset.src;im.removeAttribute('data-src')}
   // 固定背景：快滚到时才加载
-  var bo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){$('img[data-src]',e.target).forEach(load);bo.unobserve(e.target)}})},{rootMargin:'900px 0px'});
-  $('.fxs').forEach(function(el){bo.observe(el)});
+  var bo=hasIO&&!inApp?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){$('img[data-src]',e.target).forEach(load);bo.unobserve(e.target)}})},{rootMargin:'900px 0px'}):null;
+  $('.fxs').forEach(function(el){if(bo)bo.observe(el);else $('img[data-src]',el).forEach(load)});
   // 客人说：一次一条，可左右切换，看得到时自动换
   $('[data-reviews]').forEach(function(w){
     var q=$('blockquote',w),n=w.querySelector('.kwn'),i=0,t=null,vis=false;if(q.length<2)return;
@@ -131,7 +136,12 @@
     if(wide.matches)par.forEach(function(el,k){var r=el.getBoundingClientRect();if(r.bottom<-100||r.top>innerHeight+100)return;var p=(r.top+r.height/2-innerHeight/2)/innerHeight;el.style.transform='translateY('+(p*(k%2?-24:24)).toFixed(1)+'px)'});
     steps();tick=false}
   addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(run)}},{passive:true});run();
-})();
+  if(/[?&]debug=1/.test(location.search))addEventListener('load',function(){setTimeout(function(){
+    var im=[].slice.call(d.images),bad=im.filter(function(i){return i.getAttribute('src')&&i.complete&&!i.naturalWidth}),wait=im.filter(function(i){return !i.getAttribute('src')||!i.complete});
+    var fx=d.querySelector('.fxbg'),box=d.createElement('div');
+    box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;font:12px/1.5 monospace;padding:10px;max-height:50vh;overflow:auto;border:2px solid #c00;white-space:pre-wrap;word-break:break-all';
+    box.textContent='自检 '+new Date().toLocaleTimeString()+'\n'+navigator.userAgent+'\nApp 内浏览器：'+(inApp?'是':'否')+'　固定背景：'+(fx?getComputedStyle(fx).position:'无')+'\n图片 '+im.length+' 张：坏的 '+bad.length+'，还没加载 '+wait.length+'\n'+bad.map(function(i){return '坏 '+(i.currentSrc||i.src)}).join('\n')+'\n报错：'+(errs.join('\n')||'无');
+    d.body.appendChild(box)},4000)});})();
 
 // 第四轮：页面加载完后提前取底部大图，滚到底不再空着
 window.addEventListener('load',function(){setTimeout(function(){

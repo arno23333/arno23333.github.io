@@ -601,3 +601,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 footer .c small a:hover{color:var(--ink)}
 /* 手机上页脚的链接手指好点一些 */
 @media(max-width:760px){footer nav a,footer .c small a{display:inline-block;padding:7px 0}}
+
+/* 12-07：微信、夸克这类 App 内浏览器里固定背景出不来，改成跟着区块走；浮现动画也不做 */
+.inapp .fxs{clip-path:none;-webkit-clip-path:none}
+.inapp .fxbg{position:absolute}
