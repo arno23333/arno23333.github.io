@@ -81,12 +81,13 @@
       .then(function(){btn.disabled=false;msg.focus&&msg.focus()})});
   });
 
-  // 价格从高往下减到起价（首页影片上的价格、报价页的起价）
+  // 价格从高往下减到起价（首页影片上的价格、报价页的起价）。元素里的文字始终是真价格，往下减的数字只画在 site.css 的 [data-roll]::after 上：
+  // 以前是直接改文字，没滚到的地方一直停在三倍价，谷歌和 AI 收走的就是三倍价（2026-12-22 改）
   var easeOut=function(t){return 1-Math.pow(1-t,3)},still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function show(el,v){var n=+el.dataset.count;el.textContent=(el.dataset.pre||'')+(n>999?v.toLocaleString('en-US').replace(/,/g,el.dataset.sep||','):v)+(el.dataset.post||'')}
-  var co=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;co.unobserve(e.target);var el=e.target,n=+el.dataset.count,from=n*3,t0=null,dur=1500;
-    function f(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/dur);show(el,Math.round(from-(from-n)*easeOut(k)));if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)})},{threshold:.6});
-  if(!still)$('[data-count]').forEach(function(el){show(el,+el.dataset.count*3);co.observe(el)});
+  function fmt(el,v){var n=+el.dataset.count;return (el.dataset.pre||'')+(n>999?v.toLocaleString('en-US').replace(/,/g,el.dataset.sep||','):v)+(el.dataset.post||'')}
+  var co=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;co.unobserve(e.target);var el=e.target,n=+el.dataset.count,from=Math.min(n*3,Math.pow(10,String(n).length)-1),t0=null,dur=1500;
+    function f(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/dur);if(k<1){el.dataset.roll=fmt(el,Math.round(from-(from-n)*easeOut(k)));requestAnimationFrame(f)}else el.removeAttribute('data-roll')}requestAnimationFrame(f)})},{threshold:.6});
+  if(!still)$('[data-count]').forEach(function(el){co.observe(el)});
   // 常见问题标题：逐字打出来
   $('[data-type]').forEach(function(h){
     if(root.classList.contains('seen')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
