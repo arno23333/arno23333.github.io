@@ -181,6 +181,10 @@
     xb.addEventListener('click',close);lb.addEventListener('click',function(e){if(e.target===lb)close()});
     addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')open(li-1);else if(e.key==='ArrowRight')open(li+1);else if(e.key==='Tab')trap(e,lb)});
     lb.addEventListener('touchstart',function(e){lx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){if(lx===null)return;var dx=e.changedTouches[0].clientX-lx;lx=null;if(Math.abs(dx)>44)open(li+(dx<0?1:-1))},{passive:true})});
+  // 电脑上首屏左半边是米色、右半边是照片：菜单里落在米色上的字换成深色，不然白字看不见（笔记本宽度、英法德最明显）
+  part(function(){var bar=d.querySelector('.bar.over'),t=d.querySelector('.hero .t,.phero .t'),links=bar?$('nav a:not(.cta)',bar):[];if(!t||!links.length)return;
+    function ink(){var x=t.getBoundingClientRect().right,half=x<innerWidth-2;[].forEach.call(links,function(a){var r=a.getBoundingClientRect();a.classList.toggle('ink',half&&r.width>0&&r.left<x-6)})}
+    ink();addEventListener('load',ink);addEventListener('resize',ink)});
   // 顶部导航、进度线、轻微视差
   var fx=d.querySelector('.fx'),prog=d.querySelector('.prog'),tp=d.querySelector('.totop'),par=$('.trio figure'),last=0,dir='down',top0=false,tick=false,wide=matchMedia('(min-width:761px)');
   // 第五轮：四张竖图不再做视差（高低不齐的原因）；导航往上滚就出现，鼠标移到顶部也出现；滚过一屏多出现回到顶部
