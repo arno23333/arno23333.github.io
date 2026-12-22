@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const wechatCopy = wechat.querySelector(".footer-wechat-copy");
     const wechatStatus = wechat.querySelector(".footer-wechat-status");
 
-    if (navigator.clipboard?.writeText) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
       wechatCopy.hidden = false;
       wechatCopy.addEventListener("click", async () => {
         try {
@@ -367,7 +367,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      if (dragAxis === "x" && event?.cancelable) {
+      if (dragAxis === "x" && event && event.cancelable) {
         event.preventDefault();
       }
     };
@@ -587,12 +587,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const portfolioFloatingActions = document.querySelector("[data-portfolio-floating-actions]");
   const portfolioFilterAnchor = document.querySelector("[data-portfolio-filter-anchor]");
   if (portfolioFloatingActions && portfolioFilterAnchor) {
-    const footerWechatToggle = wechat?.querySelector("summary");
+    const footerWechatToggle = wechat && wechat.querySelector("summary");
     const updatePortfolioActions = () => {
       const anchorTop = portfolioFilterAnchor.getBoundingClientRect().top + window.scrollY;
       const gridTop = portfolioGrid ? portfolioGrid.getBoundingClientRect().top + window.scrollY : anchorTop + 520;
       const triggerPoint = Math.max(420, gridTop - window.innerHeight * 0.34);
-      const footerIcon = footerWechatToggle?.getBoundingClientRect();
+      const footerIcon = footerWechatToggle && footerWechatToggle.getBoundingClientRect();
       const crowdsFooter = footerIcon && footerIcon.top < window.innerHeight &&
         footerIcon.right + 8 > portfolioFloatingActions.getBoundingClientRect().left;
       const shouldShow = window.scrollY > triggerPoint && window.scrollY > anchorTop + 120 && !crowdsFooter;

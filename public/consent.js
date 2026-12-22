@@ -26,9 +26,14 @@ row.appendChild(btn(L.d,function(){save('denied')}));row.appendChild(btn(L.a,fun
 b.appendChild(p);b.appendChild(row);document.body.appendChild(b);
 // 服务与报价页电脑版第一屏底下是四个价格板块，同意条抬到它上面，不挡着点
 var j=document.querySelector('.jump');if(j&&window.matchMedia&&matchMedia('(min-width:761px)').matches)b.style.bottom=(j.offsetHeight+16)+'px'}
+function ask(){var E=['scroll','pointerdown','touchstart','keydown'],y=window.pageYOffset;
+function go(e){if(e.type==='scroll'&&Math.abs(window.pageYOffset-y)<80)return;E.forEach(function(k){window.removeEventListener(k,go,true)});setTimeout(function(){if(!read()||Date.now()-read().t>SIX_MONTHS)banner()},600)}
+E.forEach(function(k){window.addEventListener(k,go,{capture:true,passive:true})})}
 function init(){var c=read();
 if(c&&c.v==='granted')load();
-else if(!c||Date.now()-c.t>SIX_MONTHS)banner();
+// 先让人看照片：往下滚一点、点一下或按键以后再问。没同意之前本来就什么都不开，不用急着第一眼就弹
+// （原来一打开就弹，手机上盖住首屏的咨询按钮，谷歌量的「主要内容多久出来」量到的也是这条提示）
+else if(!c||Date.now()-c.t>SIX_MONTHS)ask();
 var f=document.querySelector('.footer-links');
 if(f){var link=document.createElement('a');link.href='#';link.textContent=L.s;link.addEventListener('click',function(e){e.preventDefault();banner()});f.appendChild(link)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
